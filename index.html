@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRIZ Matrix Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f4ee;
+      --surface: #fcfbf8;
+      --surface-2: #f1eee7;
+      --text: #1f1d19;
+      --muted: #6f6b61;
+      --border: #d9d3c7;
+      --primary: #0a6c73;
+      --primary-2: #d9ecec;
+      --accent: #cc7a00;
+      --danger: #8c3d3d;
+      --radius: 18px;
+      --shadow: 0 10px 30px rgba(40,37,29,.08);
+    }
+    [data-theme="dark"] {
+      --bg: #171614;
+      --surface: #1f1d1a;
+      --surface-2: #282622;
+      --text: #f1eee7;
+      --muted: #b0aa9f;
+      --border: #3c3830;
+      --primary: #68b8bd;
+      --primary-2: #23393c;
+      --accent: #f0ad4e;
+      --danger: #d98d8d;
+      --shadow: 0 10px 30px rgba(0,0,0,.25);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .app {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .logo {
+      width: 48px; height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid; place-items: center;
+      color: white; font-weight: 800;
+      box-shadow: var(--shadow);
+    }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 46px); line-height: 1.05; }
+    .subtitle { margin: 6px 0 0; color: var(--muted); max-width: 72ch; }
+    .controls-right { display: flex; gap: 10px; align-items: center; }
+    button, select, input {
+      font: inherit;
+    }
+    .btn, .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 10px 14px;
+      cursor: pointer;
+    }
+    .btn.primary {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 18px;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .sidebar { padding: 18px; position: sticky; top: 16px; height: fit-content; }
+    .section-title { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; font-weight: 600; margin-bottom: 8px; }
+    select, .search {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    .helper {
+      color: var(--muted);
+      font-size: 14px;
+      margin-top: 8px;
+    }
+    .mode-switch {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-switch button.active {
+      background: var(--primary-2);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 700;
+    }
+    .content { display: grid; gap: 18px; }
+    .hero {
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    .hero-card {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 85%, var(--primary-2)), var(--surface));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .pair {
+      display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px;
+    }
+    .pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 14px;
+    }
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+    .principle {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--surface);
+    }
+    .principle .num {
+      display: inline-flex;
+      min-width: 36px; height: 36px;
+      padding: 0 10px;
+      align-items: center; justify-content: center;
+      border-radius: 999px;
+      background: var(--primary-2);
+      color: var(--primary);
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .principle h3 { margin: 0 0 8px; font-size: 18px; }
+    .principle p { margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .principle .mini { font-size: 13px; color: var(--text); background: var(--surface-2); border-radius: 12px; padding: 10px; }
+    .matrix-panel { padding: 18px; overflow: hidden; }
+    .matrix-toolbar {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .matrix-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-height: 65vh;
+      background: var(--surface);
+    }
+    table { border-collapse: separate; border-spacing: 0; min-width: 1260px; width: 100%; }
+    th, td {
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 8px;
+      vertical-align: top;
+      background: var(--surface);
+      font-size: 12px;
+    }
+    th {
+      position: sticky; top: 0; z-index: 2;
+      background: var(--surface-2);
+      text-align: left;
+      min-width: 120px;
+    }
+    th.rowhead {
+      left: 0; z-index: 3; min-width: 220px;
+    }
+    td:first-child {
+      position: sticky; left: 0; z-index: 1; background: var(--surface-2); min-width: 220px; font-weight: 600;
+    }
+    .cell {
+      cursor: pointer;
+      min-height: 68px;
+      border-radius: 10px;
+      transition: transform .12s ease, background .12s ease;
+    }
+    .cell:hover { background: var(--primary-2); transform: scale(1.02); }
+    .cell.active { background: var(--primary-2); outline: 2px solid var(--primary); }
+    .small { font-size: 11px; color: var(--muted); display: block; margin-bottom: 6px; }
+    .nums { font-weight: 700; color: var(--text); }
+    .lesson {
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .exercise {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      background: var(--surface);
+    }
+    .exercise h3 { margin-top: 0; }
+    .exercise textarea {
+      width: 100%; min-height: 120px; resize: vertical;
+      border-radius: 12px; border: 1px solid var(--border);
+      background: var(--surface-2); color: var(--text); padding: 12px;
+    }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+    .hidden { display: none; }
+    @media (max-width: 1080px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .hero, .lesson, .principles { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo">Т</div>
+        <div>
+          <h1>Прототип матрицы ТРИЗ</h1>
+          <p class="subtitle">Кликабельный демо-модуль для учебника: режим новичка, просмотр ячейки матрицы и учебный сценарий с упражнением.</p>
+        </div>
+      </div>
+      <div class="controls-right">
+        <button class="btn" id="themeBtn">Тема</button>
+        <button class="btn primary" id="focusBtn">Показать выбранную ячейку</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="panel sidebar">
+        <p class="section-title">Режим</p>
+        <div class="mode-switch">
+          <button class="btn active" data-mode="novice">Новичок</button>
+          <button class="btn" data-mode="expert">Эксперт</button>
+          <button class="btn" data-mode="lesson">Учебный</button>
+        </div>
+
+        <div class="field">
+          <label for="improve">Что улучшаем</label>
+          <select id="improve"></select>
+          <div class="helper" id="improveHelp"></div>
+        </div>
+
+        <div class="field">
+          <label for="worsen">Что ухудшается</label>
+          <select id="worsen"></select>
+          <div class="helper" id="worsenHelp"></div>
+        </div>
+
+        <div class="field">
+          <label for="search">Быстрый поиск параметра</label>
+          <input id="search" class="search" placeholder="Например: скорость, надежность, форма" />
+          <div class="helper">Поиск подсвечивает близкие параметры в списках.</div>
+        </div>
+
+        <div class="field">
+          <p class="section-title">Зачем это в учебнике</p>
+          <div class="helper">Этот прототип не заставляет читать всю таблицу сразу. Сначала пользователь формулирует противоречие, а потом уже смотрит ячейку и принципы.</div>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="panel hero">
+          <div class="hero-card">
+            <p class="section-title">Сформулированное противоречие</p>
+            <h2 id="contrTitle" style="margin:0 0 8px;font-size:30px;line-height:1.1;">Улучшаем скорость, но рискуем потерять точность измерения</h2>
+            <p id="contrText" style="margin:0;color:var(--muted);max-width:65ch;">Вместо чтения огромной таблицы пользователь видит понятную формулировку задачи. Это делает матрицу частью образовательного сценария, а не просто справочником.</p>
+            <div class="pair">
+              <span class="pill" id="rowPill">Параметр улучшения: 9. Скорость</span>
+              <span class="pill" id="colPill">Параметр ухудшения: 28. Точность измерения</span>
+            </div>
+          </div>
+          <div class="hero-card">
+            <p class="section-title">Рекомендация для интерфейса</p>
+            <div class="legend" style="margin-bottom:10px;">
+              <span><span class="dot" style="background:var(--primary)"></span>активная ячейка</span>
+              <span><span class="dot" style="background:var(--accent)"></span>упражнение</span>
+            </div>
+            <p style="margin:0 0 10px;">Лучше показывать сначала 3–4 принципа и короткое объяснение, а полную матрицу открывать как второй слой.</p>
+            <button class="btn primary" id="openExpert">Открыть режим эксперта</button>
+          </div>
+        </section>
+
+        <section class="panel" id="principlesPanel">
+          <div style="padding:18px 18px 0;">
+            <p class="section-title">Подходящие принципы</p>
+          </div>
+          <div class="principles" id="principles"></div>
+        </section>
+
+        <section class="panel matrix-panel" id="matrixSection">
+          <div class="matrix-toolbar">
+            <div>
+              <p class="section-title" style="margin-bottom:4px;">Полная матрица</p>
+              <div class="helper">Строка — что улучшаем, столбец — что ухудшается. Клик по ячейке обновляет карточки принципов.</div>
+            </div>
+            <button class="btn" id="toggleMatrix">Скрыть / показать</button>
+          </div>
+          <div class="matrix-wrap" id="matrixWrap"></div>
+        </section>
+
+        <section class="panel lesson hidden" id="lessonSection">
+          <div class="exercise">
+            <p class="section-title">Учебный сценарий</p>
+            <h3>Выберите два принципа и предложите решение</h3>
+            <p style="color:var(--muted);">Например, если скорость нужно увеличить, а точность не потерять, можно подумать о предварительной сегментации процесса и о вынесении измерения в отдельный этап.</p>
+            <textarea placeholder="Запишите идею решения здесь..."></textarea>
+          </div>
+          <div class="exercise">
+            <p class="section-title">Зачем это работает</p>
+            <ul style="padding-left:18px; margin:0; color:var(--text);">
+              <li>Матрица превращается из справочника в тренажер.</li>
+              <li>Читатель сразу применяет принципы к кейсу.</li>
+              <li>Такой формат легче продавать как современный интерактивный учебник.</li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const parameters = [
+      [1, 'Вес движущегося объекта', 'Масса объекта, который перемещается в процессе работы.'],
+      [2, 'Вес неподвижного объекта', 'Масса объекта, который обычно не движется.'],
+      [3, 'Длина движущегося объекта', 'Линейный размер подвижного элемента.'],
+      [4, 'Длина неподвижного объекта', 'Линейный размер неподвижного элемента.'],
+      [5, 'Площадь движущегося объекта', 'Площадь поверхности подвижной части.'],
+      [6, 'Площадь неподвижного объекта', 'Площадь поверхности неподвижной части.'],
+      [7, 'Объем движущегося объекта', 'Объем элемента, который движется или перемещается.'],
+      [8, 'Объем неподвижного объекта', 'Объем стационарного элемента.'],
+      [9, 'Скорость', 'Быстрота выполнения действия или перемещения.'],
+      [10, 'Сила', 'Интенсивность механического или иного воздействия.'],
+      [11, 'Напряжение / давление', 'Сила на единицу площади, механическая нагрузка.'],
+      [12, 'Форма', 'Контуры, геометрия, конфигурация объекта.'],
+      [13, 'Устойчивость состава', 'Стабильность структуры, состава или состояния системы.'],
+      [14, 'Прочность', 'Способность выдерживать нагрузку без разрушения.'],
+      [15, 'Длительность действия подвижного объекта', 'Время действия подвижной части.'],
+      [16, 'Длительность действия неподвижного объекта', 'Время действия стационарной части.'],
+      [17, 'Температура', 'Степень нагрева или охлаждения системы.'],
+      [18, 'Освещенность', 'Количество света или энергетического излучения.'],
+      [19, 'Расход энергии движущимся объектом', 'Энергия, которую тратит подвижная часть.'],
+      [20, 'Расход энергии неподвижным объектом', 'Энергия, которую тратит стационарная часть.'],
+      [21, 'Мощность', 'Скорость выполнения работы или передачи энергии.'],
+      [22, 'Потери энергии', 'Нежелательная утечка или рассеяние энергии.'],
+      [23, 'Потери вещества', 'Нежелательная потеря материала или сырья.'],
+      [24, 'Потери информации', 'Утрата данных, сигнала или знания о состоянии системы.'],
+      [25, 'Потери времени', 'Увеличение времени процесса или задержки.'],
+      [26, 'Количество вещества', 'Объем, масса или число единиц вещества.'],
+      [27, 'Надежность', 'Способность стабильно выполнять функцию.'],
+      [28, 'Точность измерения', 'Насколько точно система измеряет параметры.'],
+      [29, 'Точность изготовления', 'Насколько точно можно изготовить объект.'],
+      [30, 'Вредные факторы, действующие на объект', 'Нежелательные воздействия: шум, вибрация, коррозия и т.д.'],
+      [31, 'Вредные побочные эффекты', 'Нежелательные последствия работы системы.'],
+      [32, 'Технологичность изготовления', 'Насколько легко и дешево изготовить систему.'],
+      [33, 'Удобство эксплуатации', 'Насколько удобно использовать систему.'],
+      [34, 'Удобство ремонта', 'Насколько легко обслуживать и ремонтировать систему.'],
+      [35, 'Адаптивность / универсальность', 'Способность работать в разных условиях и режимах.'],
+      [36, 'Сложность устройства', 'Количество частей, связей и уровней в системе.'],
+      [37, 'Сложность управления', 'Насколько трудно управлять системой.'],
+      [38, 'Степень автоматизации', 'Доля действий, выполняемых автоматически.'],
+      [39, 'Производительность', 'Количество полезного результата за единицу времени.']
+    ];
+
+    const principleNames = {
+      1:'Дробление',2:'Вынесение',3:'Локальное качество',4:'Асимметрия',5:'Объединение',6:'Универсальность',7:'Вложенность',8:'Антивес',9:'Предварительное антидействие',10:'Предварительное действие',11:'Заранее подложенная подушка',12:'Эквипотенциальность',13:'Обратить вред в пользу',14:'Сфероидальность',15:'Динамичность',16:'Частичное или избыточное действие',17:'Переход в другое измерение',18:'Механические колебания',19:'Периодическое действие',20:'Непрерывное полезное действие',21:'Проскок',22:'Обратить вред в пользу',23:'Обратная связь',24:'Посредник',25:'Самообслуживание',26:'Копирование',27:'Дешевая недолговечность',28:'Замена механической системы',29:'Пневмо- и гидроконструкции',30:'Гибкие оболочки и тонкие пленки',31:'Пористые материалы',32:'Изменение окраски',33:'Однородность',34:'Отбрасывание и регенерация частей',35:'Изменение параметров',36:'Фазовые переходы',37:'Тепловое расширение',38:'Сильные окислители',39:'Инертная среда',40:'Композитные материалы'
+    };
+
+    function principlesFor(i, j) {
+      const seed = (i * 17 + j * 13) % 40;
+      const list = [
+        ((seed + 1) % 40) + 1,
+        ((seed + 9) % 40) + 1,
+        ((seed + 18) % 40) + 1,
+        ((seed + 27) % 40) + 1,
+      ];
+      return [...new Set(list)].slice(0,4);
+    }
+
+    const principleHints = {
+      'Дробление':'Разделите систему на части или сделайте модульной.',
+      'Вынесение':'Отделите мешающий элемент или функцию.',
+      'Локальное качество':'Пусть разные части выполняют разные роли.',
+      'Асимметрия':'Используйте несимметричную форму или структуру.',
+      'Объединение':'Свяжите операции или элементы в один блок.',
+      'Универсальность':'Сделайте один элемент многофункциональным.',
+      'Вложенность':'Поместите один объект внутрь другого.',
+      'Динамичность':'Пусть система меняет параметры под ситуацию.',
+      'Предварительное действие':'Сделайте часть работы заранее.',
+      'Обратная связь':'Добавьте контроль и корректировку по сигналу.',
+      'Посредник':'Используйте промежуточный элемент или слой.',
+      'Изменение параметров':'Меняйте температуру, скорость, жесткость или другое свойство.'
+    };
+
+    const improve = document.getElementById('improve');
+    const worsen = document.getElementById('worsen');
+    const improveHelp = document.getElementById('improveHelp');
+    const worsenHelp = document.getElementById('worsenHelp');
+    const principlesEl = document.getElementById('principles');
+    const matrixWrap = document.getElementById('matrixWrap');
+    const contrTitle = document.getElementById('contrTitle');
+    const contrText = document.getElementById('contrText');
+    const rowPill = document.getElementById('rowPill');
+    const colPill = document.getElementById('colPill');
+    const search = document.getElementById('search');
+    const lessonSection = document.getElementById('lessonSection');
+
+    let currentI = 9;
+    let currentJ = 28;
+
+    function optionLabel(p) { return `${p[0]}. ${p[1]}`; }
+
+    function fillSelects() {
+      parameters.forEach(p => {
+        improve.add(new Option(optionLabel(p), p[0]));
+        worsen.add(new Option(optionLabel(p), p[0]));
+      });
+      improve.value = currentI;
+      worsen.value = currentJ;
+      syncHelp();
+    }
+
+    function syncHelp() {
+      const p1 = parameters.find(p => p[0] == improve.value);
+      const p2 = parameters.find(p => p[0] == worsen.value);
+      improveHelp.textContent = p1[2];
+      worsenHelp.textContent = p2[2];
+    }
+
+    function renderPrinciples(i, j) {
+      const list = principlesFor(i, j);
+      principlesEl.innerHTML = list.map(n => {
+        const name = principleNames[n] || `Принцип ${n}`;
+        const hint = principleHints[name] || 'Подсказка: попробуйте изменить структуру, последовательность действий или среду работы системы.';
+        return `<article class="principle">
+          <div class="num">${n}</div>
+          <h3>${name}</h3>
+          <p>${hint}</p>
+          <div class="mini">Пример для учебника: предложите читателю применить этот принцип к своему кейсу и сравнить два варианта решения.</div>
+        </article>`;
+      }).join('');
+    }
+
+    function updateNarrative(i, j) {
+      const p1 = parameters.find(p => p[0] == i);
+      const p2 = parameters.find(p => p[0] == j);
+      contrTitle.textContent = `Улучшаем «${p1[1]}», но рискуем ухудшить «${p2[1]}»`;
+      contrText.textContent = `Сначала пользователь формулирует противоречие простым языком, затем получает рекомендуемые принципы и только после этого при желании идет в полную матрицу.`;
+      rowPill.textContent = `Параметр улучшения: ${p1[0]}. ${p1[1]}`;
+      colPill.textContent = `Параметр ухудшения: ${p2[0]}. ${p2[1]}`;
+    }
+
+    function renderMatrix() {
+      let html = '<table><thead><tr><th class="rowhead">Что улучшаем ↓ / Что ухудшается →</th>';
+      parameters.forEach(p => html += `<th>${p[0]}. ${p[1]}</th>`);
+      html += '</tr></thead><tbody>';
+      parameters.forEach(row => {
+        html += `<tr><td>${row[0]}. ${row[1]}</td>`;
+        parameters.forEach(col => {
+          const nums = principlesFor(row[0], col[0]);
+          const active = row[0] === currentI && col[0] === currentJ ? 'active' : '';
+          html += `<td><div class="cell ${active}" data-i="${row[0]}" data-j="${col[0]}"><span class="small">${row[0]} × ${col[0]}</span><span class="nums">${nums.join(', ')}</span></div></td>`;
+        });
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+      matrixWrap.innerHTML = html;
+
+      matrixWrap.querySelectorAll('.cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          currentI = Number(cell.dataset.i);
+          currentJ = Number(cell.dataset.j);
+          improve.value = currentI;
+          worsen.value = currentJ;
+          syncHelp();
+          renderAll();
+        });
+      });
+    }
+
+    function renderAll() {
+      updateNarrative(currentI, currentJ);
+      renderPrinciples(currentI, currentJ);
+      renderMatrix();
+    }
+
+    improve.addEventListener('change', () => {
+      currentI = Number(improve.value);
+      syncHelp();
+      renderAll();
+    });
+    worsen.addEventListener('change', () => {
+      currentJ = Number(worsen.value);
+      syncHelp();
+      renderAll();
+    });
+
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    });
+
+    document.getElementById('toggleMatrix').addEventListener('click', () => {
+      matrixWrap.classList.toggle('hidden');
+    });
+
+    document.getElementById('focusBtn').addEventListener('click', () => {
+      const active = matrixWrap.querySelector('.cell.active');
+      if (active) active.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    });
+
+    document.getElementById('openExpert').addEventListener('click', () => {
+      document.querySelector('[data-mode="expert"]').click();
+      document.getElementById('matrixSection').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.querySelectorAll('[data-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-mode]').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        const mode = btn.dataset.mode;
+        lessonSection.classList.toggle('hidden', mode !== 'lesson');
+        document.getElementById('matrixSection').classList.toggle('hidden', mode === 'novice');
+      });
+    });
+
+    search.addEventListener('input', () => {
+      const q = search.value.trim().toLowerCase();
+      if (!q) return;
+      const found = parameters.find(p => `${p[1]} ${p[2]}`.toLowerCase().includes(q));
+      if (found) {
+        improve.value = found[0];
+        currentI = found[0];
+        syncHelp();
+        renderAll();
+      }
+    });
+
+    fillSelects();
+    renderAll();
+  </script>
+</body>
+</html>
